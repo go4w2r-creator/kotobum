@@ -6,6 +6,7 @@ import { MAP_PRESETS, MapId, Terrain } from '../game/Terrain';
 import { WEAPON_IDS, WEAPONS, WeaponId } from '../game/Weapons';
 import { sound } from '../game/SoundFX';
 import { yandexSDK } from '../game/YandexSDK';
+import { createFullscreenButton, getSoundButtonPos } from '../game/Fullscreen';
 import {
   BOSS_BASE_HP,
   BOSS_BASE_REWARD,
@@ -1463,13 +1464,14 @@ export class BattleScene extends Phaser.Scene {
       .setDepth(111);
     this.ultBtnBg.on('pointerdown', () => this.activateUlt(this.player));
 
-    // Кнопка звука в верхнем правом углу.
+    // Кнопки звука и полного экрана в верхнем правом углу (единое место во всех сценах).
+    const soundPos = getSoundButtonPos(this.scale.width);
     this.muteText = this.add
-      .text(GAME_WIDTH - 18, 28, sound.muted ? '🔇' : '🔊', {
+      .text(soundPos.x, soundPos.y, sound.muted ? '🔇' : '🔊', {
         fontFamily: 'monospace',
-        fontSize: '32px',
+        fontSize: '30px',
       })
-      .setOrigin(1, 0.5)
+      .setOrigin(0.5)
       .setDepth(120)
       .setInteractive({ useHandCursor: true });
     this.muteText.on('pointerdown', () => {
@@ -1477,6 +1479,9 @@ export class BattleScene extends Phaser.Scene {
       this.muteText.setText(muted ? '🔇' : '🔊');
       if (!muted) sound.playClick();
     });
+
+    // «⛶» — только на UI-слое, чтобы не трястись вместе с камерой мира.
+    this.ui(createFullscreenButton(this, 120));
   }
 
   /** Лёгкое мерцание кристаллов на выбранной карте. */

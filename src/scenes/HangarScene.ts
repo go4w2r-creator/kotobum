@@ -18,6 +18,7 @@ import {
 } from '../game/PlayerProfile';
 import { sound } from '../game/SoundFX';
 import { yandexSDK } from '../game/YandexSDK';
+import { createFullscreenButton, getSoundButtonPos } from '../game/Fullscreen';
 
 const GAME_WIDTH = 1280;
 const GAME_HEIGHT = 720;
@@ -215,14 +216,14 @@ export class HangarScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(41);
 
-    // Блок 13: кнопка «💎 МАГАЗИН» в топ-баре.
+    // Блок 13: кнопка «💎 МАГАЗИН» в топ-баре (сдвинута левее под кнопки звука и «⛶»).
     const shopBg = this.add
-      .rectangle(880, 38, 196, 46, 0x2f6f8f, 0.96)
+      .rectangle(850, 38, 190, 46, 0x2f6f8f, 0.96)
       .setStrokeStyle(3, 0x9fdcff, 0.95)
       .setDepth(40)
       .setInteractive({ useHandCursor: true });
     this.add
-      .text(880, 38, '💎 МАГАЗИН', {
+      .text(850, 38, '💎 МАГАЗИН', {
         fontFamily: 'monospace',
         fontSize: '20px',
         fontStyle: 'bold',
@@ -239,15 +240,15 @@ export class HangarScene extends Phaser.Scene {
       this.openShop();
     });
 
-    // Баланс золота.
+    // Баланс золота (левее кнопок звука и «⛶»).
     const pill = this.add.graphics().setDepth(40);
     pill.fillStyle(0x2a1d4a, 0.95);
-    pill.fillRoundedRect(1030, 14, 190, 48, 24);
+    pill.fillRoundedRect(958, 14, 190, 48, 24);
     pill.lineStyle(3, 0xffd23f, 0.95);
-    pill.strokeRoundedRect(1030, 14, 190, 48, 24);
+    pill.strokeRoundedRect(958, 14, 190, 48, 24);
 
     this.goldText = this.add
-      .text(1125, 38, '🪙 0', {
+      .text(1053, 38, '🪙 0', {
         fontFamily: 'monospace',
         fontSize: '26px',
         fontStyle: 'bold',
@@ -257,6 +258,23 @@ export class HangarScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(41);
+
+    // Кнопки звука и полного экрана в правом верхнем углу (единое место во всех сценах).
+    const soundPos = getSoundButtonPos(this.scale.width);
+    this.add
+      .text(soundPos.x, soundPos.y, sound.muted ? '🔇' : '🔊', {
+        fontFamily: 'monospace',
+        fontSize: '30px',
+      })
+      .setOrigin(0.5)
+      .setDepth(41)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', function (this: Phaser.GameObjects.Text) {
+        const muted = sound.toggleMute();
+        this.setText(muted ? '🔇' : '🔊');
+        if (!muted) sound.playClick();
+      });
+    createFullscreenButton(this, 41);
   }
 
   // ───────────────────────────── Превью кота ─────────────────────────────

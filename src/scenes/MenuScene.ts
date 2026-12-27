@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { sound } from '../game/SoundFX';
 import { yandexSDK } from '../game/YandexSDK';
+import { createFullscreenButton, getSoundButtonPos } from '../game/Fullscreen';
 import { MAX_BOSS_TICKETS, playerProfile } from '../game/PlayerProfile';
 import { MAP_IDS, MAP_PRESETS, MapId } from '../game/Terrain';
 
@@ -366,19 +367,21 @@ export class MenuScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(21);
 
-    // Кнопка звука.
+    // Кнопки звука и полного экрана в правом верхнем углу (единое место во всех сценах).
+    const soundPos = getSoundButtonPos(this.scale.width);
     this.add
-      .text(GAME_WIDTH - 28, 30, sound.muted ? '🔇' : '🔊', {
+      .text(soundPos.x, soundPos.y, sound.muted ? '🔇' : '🔊', {
         fontFamily: 'monospace',
         fontSize: '30px',
       })
-      .setOrigin(1, 0.5)
+      .setOrigin(0.5)
       .setDepth(40)
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', function (this: Phaser.GameObjects.Text) {
         const muted = sound.toggleMute();
         this.setText(muted ? '🔇' : '🔊');
       });
+    createFullscreenButton(this, 40);
   }
 
   /** Подсветка выбранной карточки карты. */

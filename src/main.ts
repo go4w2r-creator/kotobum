@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import './style.css';
+import { initAutoFullscreenOnRotate } from './game/Fullscreen';
 import { BattleScene } from './scenes/BattleScene';
 import { HangarScene } from './scenes/HangarScene';
 import { MenuScene } from './scenes/MenuScene';
@@ -108,3 +109,6 @@ screen.orientation?.addEventListener?.('change', onViewportChange);
 
 refreshRotateOverlay();
 void overlay;
+
+// Авто-разворот на весь экран при повороте телефона в горизонтальный режим.
+initAutoFullscreenOnRotate();
